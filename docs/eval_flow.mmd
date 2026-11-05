@@ -1,0 +1,24 @@
+flowchart TD
+    A(["run_eval CLI<br/>--data tickets_test.jsonl<br/>--provider --grade-replies"]) --> B["load_labeled_tickets"]
+    B --> C["split labels from Ticket<br/>(labels never reach the model)"]
+    C --> D["run_batch<br/>pipeline.triage_ticket per ticket<br/>catch + record errors"]
+    D --> E["TriageResult list"]
+    E --> F["score_category<br/>accuracy, confusion, per-category"]
+    E --> G["score_urgency<br/>accuracy, within-one, confusion"]
+    E --> H["score_escalation<br/>precision / recall / F1<br/>(needs_human = positive)"]
+    E --> I["score_bug_detection<br/>precision / recall"]
+    E --> J["retrieval_recall_at_k (k=3)<br/>+ MRR, skip empty relevant ids"]
+    E --> K{"--grade-replies?"}
+    K -->|yes| L["grade_reply_llm<br/>expected_reply_points covered,<br/>citations valid, no unsafe promises"]
+    K -->|no| M
+    L --> M["build_eval_report<br/>-> EvalReport"]
+    F --> M
+    G --> M
+    H --> M
+    I --> M
+    J --> M
+    M --> N["write_report<br/>report.json + report.md<br/>+ failures.jsonl"]
+    N --> O{"baseline given?"}
+    O -->|yes| P["compare_to_baseline<br/>metric deltas, regressions"]
+    O -->|no| Q(["done"])
+    P --> Q

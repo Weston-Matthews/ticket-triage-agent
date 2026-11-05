@@ -1,0 +1,30 @@
+flowchart TD
+    A(["Ticket in<br/>(JSON / CLI / API)"]) --> B["intake.load_ticket<br/>+ validate_ticket<br/>+ normalize_text"]
+    B -->|invalid| BX(["reject: ValidationError"])
+    B --> C["screen.screen_ticket<br/>detect_prompt_injection<br/>redact_pii<br/>detect_language"]
+    C --> D["classify.classify_ticket<br/>category + urgency + is_bug<br/>+ confidences (LLM, JSON schema)"]
+    D --> E["retrieve.retrieve_articles<br/>embed query, cosine top-k=3<br/>mark score >= min_score"]
+    E --> F{"is_bug?"}
+    F -->|yes| G["bug_report.build_bug_report<br/>summary, steps, expected vs actual,<br/>environment, severity"]
+    F -->|no| H
+    G --> H["draft.draft_reply<br/>cite only above-threshold KB ids"]
+    H --> I["draft.validate_citations"]
+    I --> J["guardrails.check_guardrails<br/>confidence, injection, critical,<br/>refund/security/legal, no_kb_match,<br/>language, off-topic"]
+    J --> K{"router.decide_route"}
+    K -->|all rules pass and<br/>confidence >= 0.70| L(["route = auto_draft"])
+    K -->|any rule triggered| M(["route = needs_human<br/>+ handoff_note"])
+    L --> N["pipeline.assemble_result<br/>-> TriageResult JSON"]
+    M --> N
+    N --> O(["output: stdout / file / queue"])
+
+    subgraph LLM["LLM layer (model-agnostic)"]
+        P1["LLMProvider.complete"]
+        P2["EmbeddingProvider.embed"]
+    end
+    D -.-> P1
+    G -.-> P1
+    H -.-> P1
+    E -.-> P2
+    KB[("KB index<br/>data/kb/*.md")] -.-> E
+    TX[("taxonomy.yaml")] -.-> D
+    TX -.-> J
