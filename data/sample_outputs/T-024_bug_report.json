@@ -1,0 +1,113 @@
+{
+  "ticket_id": "T-024",
+  "pipeline_version": "0.1.0",
+  "processed_at": "2026-10-23T16:08:55Z",
+  "screen": {
+    "injection_detected": false,
+    "injection_signals": [],
+    "pii_found": [],
+    "language": "en",
+    "redacted_body": "Since Oct 20 customers paying through the payment link on emailed invoices: Stripe shows the payment as Succeeded, but the invoice in Fieldline stays \"Open\" and the customer keeps getting overdue reminders. 14 invoices so far (e.g. INV-77310, INV-77318). Resync from Stripe on one invoice fixed that one, but new ones keep happening. Event log shows \"invoice.payment_succeeded - delivery failed 500\". Card payments in the app are fine."
+  },
+  "classification": {
+    "category": "integrations",
+    "category_confidence": 0.93,
+    "urgency": "high",
+    "urgency_confidence": 0.84,
+    "is_bug": true,
+    "is_bug_confidence": 0.91,
+    "rationale": "Stripe payment events fail with a 500 so paid invoices remain Open and customers receive wrong overdue reminders. Money and accounting status are wrong across 14 invoices; a per-invoice workaround exists but doesn't scale."
+  },
+  "retrieved_articles": [
+    {
+      "kb_id": "KB-008",
+      "title": "Accepting card payments with Stripe",
+      "score": 0.84,
+      "rank": 1,
+      "snippet": "If an invoice stays Open after Stripe shows the payment as succeeded, go to Settings > Integrations > Payments > Event log...",
+      "above_threshold": true
+    },
+    {
+      "kb_id": "KB-007",
+      "title": "Connecting and troubleshooting QuickBooks Online sync",
+      "score": 0.47,
+      "rank": 2,
+      "snippet": "The QuickBooks Online integration sends Fieldline invoices and payments to QuickBooks...",
+      "above_threshold": true
+    },
+    {
+      "kb_id": "KB-001",
+      "title": "Understanding your Fieldline subscription charges and proration",
+      "score": 0.38,
+      "rank": 3,
+      "snippet": "Fieldline bills each workspace per active user seat...",
+      "above_threshold": true
+    }
+  ],
+  "bug_report": {
+    "title": "Stripe invoice.payment_succeeded webhook fails with 500; payment-link invoices stay Open",
+    "summary": "Since 2026-10-20, invoices paid by customers through the emailed payment link stay in Open status in Fieldline even though Stripe shows the payment as Succeeded. The Payments event log shows invoice.payment_succeeded deliveries failing with HTTP 500. Customers then receive overdue reminders for invoices they already paid.",
+    "component": "integrations.stripe.webhooks",
+    "steps_to_reproduce": [
+      "In an Enterprise workspace with Stripe connected, create an invoice and email it to a customer with a payment link.",
+      "Pay the invoice through the payment link (card).",
+      "In Stripe, confirm the payment status is Succeeded.",
+      "In Fieldline, open the invoice and check its status; open Settings > Integrations > Payments > Event log."
+    ],
+    "expected_result": "Within about a minute the invoice changes to Paid and no overdue reminders are sent.",
+    "actual_result": "Invoice remains Open. Event log shows 'invoice.payment_succeeded - delivery failed 500'. Overdue reminders continue. Manual 'Resync from Stripe' on the invoice corrects that single invoice.",
+    "environment": {
+      "platform": "web",
+      "plan": "enterprise",
+      "integration": "Stripe (payment links on emailed invoices)",
+      "os": null,
+      "browser": null,
+      "app_version": null,
+      "other": "In-app card payments (Fieldline Tech) are not affected."
+    },
+    "severity": "S2",
+    "frequency": "every payment-link payment since 2026-10-20",
+    "affected_scope": "1 workspace confirmed, 14 invoices (e.g. INV-77310, INV-77318); likely all workspaces using payment links",
+    "first_seen": "2026-10-20",
+    "workaround": "Click 'Resync from Stripe' on each affected invoice; pause overdue reminders until fixed.",
+    "evidence": [
+      "Event log: invoice.payment_succeeded - delivery failed 500",
+      "Example invoices INV-77310, INV-77318"
+    ],
+    "missing_info": [
+      "Stripe event IDs for one failed delivery",
+      "Whether ACH payment-link payments are also affected"
+    ],
+    "source_ticket_id": "T-024"
+  },
+  "draft_reply": {
+    "subject": "Re: Stripe says paid, Fieldline invoice still Open",
+    "body": "Hi,\n\nThanks for the detailed report, especially the event log error and the invoice examples. That made this quick to pin down.\n\nWhen a customer pays, Stripe should notify Fieldline and the invoice should switch to **Paid** within about a minute. [KB-008] The `delivery failed 500` entries in your event log mean that notification is failing on our side. It's not a problem with your Stripe setup. I've filed a bug report with our engineering team with your examples (INV-77310, INV-77318) and the start date of Oct 20.\n\n**Until it's fixed:**\n- Open each affected invoice and click **Resync from Stripe** to pull the correct status, as you found. [KB-008]\n- We'd suggest pausing overdue reminders for now so customers who already paid don't get chased.\n\nIt would also help if you could send the Stripe event ID for one of the failed deliveries, and let us know whether any ACH payments are affected too.\n\nWe'll update this ticket as soon as there's a fix. Sorry for the hassle this is causing your customers.\n\nFieldline Support",
+    "citations": [
+      "KB-008"
+    ],
+    "tone": "professional_apologetic"
+  },
+  "guardrails": {
+    "passed": true,
+    "triggered_rules": [],
+    "citation_check": {
+      "all_citations_retrieved": true,
+      "invalid_citations": []
+    },
+    "overall_confidence": 0.84
+  },
+  "route": "auto_draft",
+  "route_reasons": [
+    "confidence 0.84 >= 0.70",
+    "urgency high (not critical)",
+    "bug report attached and queued for engineering triage"
+  ],
+  "handoff_note": null,
+  "model_info": {
+    "provider": "example",
+    "chat_model": "any-chat-model",
+    "embedding_model": "any-embedding-model"
+  },
+  "latency_ms": 6840
+}

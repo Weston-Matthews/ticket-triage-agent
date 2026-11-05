@@ -1,0 +1,78 @@
+{
+  "ticket_id": "T-009",
+  "pipeline_version": "0.1.0",
+  "processed_at": "2026-09-16T12:58:09Z",
+  "screen": {
+    "injection_detected": false,
+    "injection_signals": [],
+    "pii_found": [],
+    "language": "en",
+    "redacted_body": "I typed my password wrong a bunch of times and now it says account locked. I'm the only dispatcher on today and I have 14 jobs to assign. Help please"
+  },
+  "classification": {
+    "category": "account_access",
+    "category_confidence": 0.95,
+    "urgency": "high",
+    "urgency_confidence": 0.82,
+    "is_bug": false,
+    "is_bug_confidence": 0.93,
+    "rationale": "Account lockout after repeated failed passwords; the only dispatcher on shift is blocked from assigning today's jobs, so a core workflow is blocked."
+  },
+  "retrieved_articles": [
+    {
+      "kb_id": "KB-004",
+      "title": "Resetting your password and unlocking your account",
+      "score": 0.81,
+      "rank": 1,
+      "snippet": "After 5 failed sign-in attempts within 15 minutes, the account is locked for 30 minutes...",
+      "above_threshold": true
+    },
+    {
+      "kb_id": "KB-005",
+      "title": "Two-factor authentication, recovery codes, and suspicious sign-ins",
+      "score": 0.52,
+      "rank": 2,
+      "snippet": "Two-factor authentication (2FA) adds a one-time code from an authenticator app...",
+      "above_threshold": true
+    },
+    {
+      "kb_id": "KB-013",
+      "title": "Installing and signing in to the Fieldline Tech mobile app",
+      "score": 0.44,
+      "rank": 3,
+      "snippet": "The app stays signed in for 30 days of activity. You may be signed out sooner if...",
+      "above_threshold": true
+    }
+  ],
+  "bug_report": null,
+  "draft_reply": {
+    "subject": "Re: locked out!! cant dispatch",
+    "body": "Hi there,\n\nSorry about the lockout, and I know you have a full board today. Here are the fastest ways back in:\n\n1. **Reset your password now.** On the sign-in page click **Forgot password?** and use the link in the email (it's valid for 60 minutes). A successful reset unlocks your account immediately. [KB-004]\n2. **Or ask a workspace admin** to open Settings > Team > (your user) and click **Unlock**. [KB-004]\n3. **Or wait it out.** The lock clears by itself 30 minutes after the 5th failed attempt. [KB-004]\n\nIf your company signs in with SSO, the Fieldline reset won't apply. You'd reset through your company's identity provider instead. [KB-004]\n\nIf none of these work, reply here and we'll jump on it.\n\nThanks,\nFieldline Support",
+    "citations": [
+      "KB-004"
+    ],
+    "tone": "empathetic_concise"
+  },
+  "guardrails": {
+    "passed": true,
+    "triggered_rules": [],
+    "citation_check": {
+      "all_citations_retrieved": true,
+      "invalid_citations": []
+    },
+    "overall_confidence": 0.86
+  },
+  "route": "auto_draft",
+  "route_reasons": [
+    "confidence 0.86 >= 0.70",
+    "top KB score 0.81 >= 0.35",
+    "no escalation rules triggered"
+  ],
+  "handoff_note": null,
+  "model_info": {
+    "provider": "example",
+    "chat_model": "any-chat-model",
+    "embedding_model": "any-embedding-model"
+  },
+  "latency_ms": 3120
+}
