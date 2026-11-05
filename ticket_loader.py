@@ -15,6 +15,15 @@ class TicketLabels:
     needs_human: bool
     relevant_kb_ids: List[str] = field(default_factory=list)
     expected_reply_points: List[str] = field(default_factory=list)
+    
+    def __str__(self) -> str:
+        return (
+            f"Category: {self.category}\n"
+            f"Urgency: {self.urgency}\n"
+            f"Is a Bug: {self.is_bug}\n"
+            f"Needs a Human: {self.needs_human}\n"
+            f"Rationale: {self.expected_reply_points}"
+        )
 
 @dataclass
 class Ticket:
