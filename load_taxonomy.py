@@ -40,6 +40,9 @@ class UrgencyLevel(BaseModel):
             f"  Examples: {examples}\n"
             f"  Target: {self.target_first_response}"
         )
+    
+    def to_prompt_line(self) -> str:
+        return f"- {self.id}: {self.definition}"
 
 script_path = Path(__file__).parent
 file_path = script_path / "data" / "taxonomy.yaml"
@@ -50,11 +53,12 @@ with open(file_path, "r", encoding="utf-8") as f:
 categories = [Category(**c) for c in taxonomy["categories"]]
 urgency_levels = [UrgencyLevel(**u) for u in taxonomy["urgency_levels"]]
 
-print("=== CATEGORIES ===")
-for category in categories:
-    print(str(category))
+if __name__ == "__main__":
+    print("=== CATEGORIES ===")
+    for category in categories:
+        print(str(category))
 
-print("\n")
-print("=== URGENCY LEVELS ===")
-for urgency_level in urgency_levels:
-    print(str(urgency_level))
+    print("\n")
+    print("=== URGENCY LEVELS ===")
+    or urgency_level in urgency_levels:
+        print(str(urgency_level))
