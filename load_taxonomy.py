@@ -1,5 +1,3 @@
-# Loads the taxonomy from the yaml file and saves the catagories and priorities in memory
-
 from pathlib import Path
 import yaml
 from pydantic import BaseModel
@@ -57,7 +55,7 @@ def load_taxonomy() -> tuple[list[Category], list[UrgencyLevel]]:
     return (categories, urgency_levels)
 
 if __name__ == "__main__":
-    categories, urgency_levels = load_taxonomy();
+    categories, urgency_levels = load_taxonomy()
     print("=== CATEGORIES ===")
     for category in categories:
         print(str(category))
