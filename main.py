@@ -14,6 +14,7 @@ if __name__ == "__main__":
     prompt = classifier.build_prompt(ticket, categories, urgency_levels)
     print(prompt)
     
+    print("Here is the agent's response:")
     response = classifier.classify(ticket, categories, urgency_levels)
     print(str(response))
     print("All done!")

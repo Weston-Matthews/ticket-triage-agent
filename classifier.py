@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from schemas import Classification
 
 load_dotenv()
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -17,6 +18,7 @@ def call_model(prompt: str) -> str:
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json", # asks for raw JSON, no code fence
+            response_schema=Classification,
             temperature=0,  # same tickets give the same answers
         ),
     )
@@ -25,7 +27,7 @@ def call_model(prompt: str) -> str:
 def classify(ticket, categories, urgency_levels) -> dict:
     prompt = build_prompt(ticket, categories, urgency_levels)
     raw = call_model(prompt)
-    return json.loads(raw)
+    return Classification.model_validate_json(raw)
 
 def build_prompt(ticket, categories, urgency_levels) -> str:
     category_lines = "\n".join(c.to_prompt_line() for c in categories)
