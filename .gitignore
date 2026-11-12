@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Held-out eval outputs (generated locally; do not commit until reviewed)
+reports/*.json
+reports/*.jsonl
+reports/*.md
+reports/*.tmp
