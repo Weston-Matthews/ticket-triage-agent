@@ -1,6 +1,8 @@
-# ticket-triage-agent: data pack and design docs
+# Dataset and design docs
 
-This pack holds the supporting data, specs, and function flow graph for **ticket-triage-agent**, a portfolio project. It is an AI support agent that classifies an incoming ticket, retrieves the relevant knowledge-base articles, drafts a reply with citations, writes a structured bug report when the ticket is a bug, and routes anything risky or uncertain to a human. **There is no application code here.** The pack is everything around the code: a fictional company, its help center, labeled tickets, target outputs, schemas, and the architecture.
+This document describes the supporting data, schemas, and planned function flow for **ticket-triage-agent**. The running code today is a classifier plus an eval harness; see the [root README](../README.md). The fuller pipeline outlined here — retrieve knowledge-base articles, draft a cited reply, write a bug report, and route risky or uncertain tickets to a human — is the design target, not what is implemented yet.
+
+The pack is a fictional company, its help center, labeled tickets, target outputs, schemas, and architecture notes.
 
 ## The fictional company
 
@@ -11,8 +13,8 @@ Everything is invented. Customer and business names are obviously fake, every do
 ## What's in the pack
 
 ```
-ticket-triage-agent-pack/
-├── README.md                  ← this file
+ticket-triage-agent/
+├── docs/data-pack.md          ← this file
 ├── data/
 │   ├── kb/                    21 help-center articles (KB-001 … KB-021), Markdown + YAML front matter
 │   ├── taxonomy.yaml          8 categories, 4 urgency levels, escalation rules, bug severity map
@@ -75,11 +77,12 @@ The split is stratified by category, 15 test tickets (1-2 per category), and als
 
 ## How to use it
 
-1. Copy `data/` and `docs/` into your new `ticket-triage-agent` repo (the suggested layout is in `docs/flow.md` §4).
-2. Build the Pydantic models from `docs/schemas.md`, then make sure the sample outputs parse: `TriageResult.model_validate_json(open("data/sample_outputs/T-024_bug_report.json").read())`.
-3. Follow the build order in `docs/flow.md` §6. Retrieval and its recall@3 come first, since that needs no LLM.
-4. Iterate on `tickets_dev.jsonl`. Run `tickets_test.jsonl` only for the numbers you put in your README.
-5. Use `docs/flow.png` as the architecture image in your project README.
+`data/` and `docs/` already live in this repo. The suggested later layout for the full pipeline is in `docs/flow.md` §4. The [root README](../README.md) covers install, running the classifier, tests, and evaluation.
+
+1. The sample outputs in `data/sample_outputs/` are hand-written target `TriageResult` JSONs for later stages; they are not produced by the current classifier.
+2. Follow the build order in `docs/flow.md` §6 if you are implementing the remaining pipeline stages. Retrieval and its recall@3 come first, since that needs no LLM.
+3. Iterate on `tickets_dev.jsonl`. Run `tickets_test.jsonl` only for the numbers you put in the root README.
+4. `docs/flow.png` is the architecture image for the planned full pipeline, not a map of the code that runs today.
 
 To re-render the diagrams after editing the `.mmd` files:
 ```bash
