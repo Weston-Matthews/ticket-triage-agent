@@ -22,7 +22,7 @@ class TicketLabels:
             f"Urgency: {self.urgency}\n"
             f"Is a Bug: {self.is_bug}\n"
             f"Needs a Human: {self.needs_human}\n"
-            f"Rationale: {self.expected_reply_points}"
+            f"Expected reply points: {self.expected_reply_points}"
         )
 
 @dataclass

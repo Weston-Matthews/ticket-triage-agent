@@ -1,6 +1,11 @@
 # Function flow: ticket-triage-agent
 
+> **Important:** Both diagrams below represent the **design** for the planned full triage pipeline and planned later eval work. They do **not** describe the system that ships today. The current codebase contains the classifier (`main.py`), the eval harness (`eval.py`), and the test suite — nothing more. Flags such as `--grade-replies`, retrieval recall, or baseline compare shown in the diagrams are not implemented in current `eval.py`.
+
 This is the design for the pipeline and the eval harness. Both diagrams are also rendered as `flow.png` and `eval_flow.png`, and their sources are in `flow.mmd` and `eval_flow.mmd`. Object shapes are defined in `schemas.md`.
+
+- **flow.png** — Design for the planned full triage pipeline (not implemented yet).
+- **eval_flow.png** — Design for later eval work (includes flags such as `--grade-replies` that current `eval.py` does not implement).
 
 ## 1. Triage pipeline
 
@@ -39,6 +44,8 @@ flowchart TD
 
 ![Triage pipeline](flow.png)
 
+*Design for the planned full triage pipeline (not implemented yet).*
+
 **Design notes**
 - **Screen before the LLM sees anything.** The injection check is a cheap regex/keyword pass (plus optionally an LLM judge). It doesn't block the pipeline: the ticket is still classified and drafted, but `prompt_injection` forces `needs_human`. The redacted body is wrapped in clear delimiters in every prompt, for example `<ticket>...</ticket>`, and the system prompt says the content inside is data, not instructions.
 - **Retrieval query** = subject + redacted body (optionally + predicted category name). Keep all top-k results with their scores, and flag the ones under `retrieval_min_score` so they can't be cited.
@@ -76,6 +83,8 @@ flowchart TD
 ```
 
 ![Eval pipeline](eval_flow.png)
+
+*Design for later eval work (includes flags such as `--grade-replies` that current `eval.py` does not implement).*
 
 ---
 
