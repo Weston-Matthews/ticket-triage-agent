@@ -5,6 +5,7 @@ import pytest
 
 import classifier
 import load_taxonomy as taxonomy
+import main as triage_main
 import schemas
 import ticket_loader
 
@@ -43,30 +44,34 @@ def test_real_dev_data_counts_and_order(monkeypatch, capsys):
         monkeypatch,
         lambda ticket, categories, urgency_levels: classify_ids.append(ticket.id) or _fake_classification(),
     )
-    runpy.run_path(str(MAIN_PATH), run_name="__main__")
+    triage_main.main([])
     out = capsys.readouterr().out
     assert classify_ids == [t.id for t in tickets]
-    assert sleep_calls == [6] * 45
+    assert sleep_calls == [6] * 44
     assert out.strip().splitlines()[-1] == "All done!"
 
 
 def test_output_format(monkeypatch, capsys):
     tickets = ticket_loader.load_tickets(DATA_PATH)
     _patch_classifiers(monkeypatch)
-    runpy.run_path(str(MAIN_PATH), run_name="__main__")
+    triage_main.main([])
     out = capsys.readouterr().out
-    assert "Ticket: T-001" in out
-    assert "Here is the agent's response:" in out
-    assert "=== CORRECT LABELS ===" in out
-    assert "Category: billing" in out
-    assert str(tickets[0].labels) in out
+    assert "Charged twice this month??" in out
+    assert "Predicted" in out
+    assert "Gold" in out
+    assert "billing" in out
+    assert "low" in out
+    assert "is_bug" in out
+    assert "Rationale: because" in out
+    assert "Here is the agent's response:" not in out
+    assert "=== CORRECT LABELS ===" not in out
 
 
 def test_one_ticket_line_per_ticket(monkeypatch, capsys):
     _patch_classifiers(monkeypatch)
-    runpy.run_path(str(MAIN_PATH), run_name="__main__")
+    triage_main.main([])
     out = capsys.readouterr().out
-    assert out.count("Ticket: ") == 45
+    assert out.count("── T-") == 45
 
 
 def test_runtime_error_on_third_ticket(monkeypatch, capsys):
@@ -78,7 +83,7 @@ def test_runtime_error_on_third_ticket(monkeypatch, capsys):
         return _fake_classification()
     sleep_calls = _patch_classifiers(monkeypatch, fake_classify)
     with pytest.raises(RuntimeError, match="boom"):
-        runpy.run_path(str(MAIN_PATH), run_name="__main__")
+        triage_main.main([])
     assert len(calls) == 3
     assert sleep_calls == [6, 6]
     assert "All done!" not in capsys.readouterr().out
@@ -91,7 +96,7 @@ def test_empty_ticket_list(monkeypatch, capsys):
         monkeypatch,
         lambda ticket, categories, urgency_levels: classify_calls.append(ticket.id) or _fake_classification(),
     )
-    runpy.run_path(str(MAIN_PATH), run_name="__main__")
+    triage_main.main([])
     assert classify_calls == []
     assert sleep_calls == []
     assert capsys.readouterr().out.strip() == "All done!"
@@ -103,10 +108,49 @@ def test_classify_receives_taxonomy(monkeypatch, capsys):
         captured.append((categories, urgency_levels))
         return _fake_classification()
     _patch_classifiers(monkeypatch, fake_classify)
-    runpy.run_path(str(MAIN_PATH), run_name="__main__")
+    triage_main.main([])
     assert len(captured) == 45
     assert all(len(categories) == 8 for categories, _ in captured)
     assert all(len(urgency_levels) == 4 for _, urgency_levels in captured)
+
+
+def test_limit_flag(monkeypatch, capsys):
+    tickets = ticket_loader.load_tickets(DATA_PATH)
+    classify_ids = []
+    sleep_calls = _patch_classifiers(
+        monkeypatch,
+        lambda ticket, categories, urgency_levels: classify_ids.append(ticket.id) or _fake_classification(),
+    )
+    triage_main.main(["--limit", "3"])
+    out = capsys.readouterr().out
+    assert classify_ids == [t.id for t in tickets[:3]]
+    assert sleep_calls == [6] * 2
+    assert out.strip().splitlines()[-1] == "All done!"
+
+
+def test_id_flag(monkeypatch, capsys):
+    classify_ids = []
+    sleep_calls = _patch_classifiers(
+        monkeypatch,
+        lambda ticket, categories, urgency_levels: classify_ids.append(ticket.id) or _fake_classification(),
+    )
+    triage_main.main(["--id", "T-001"])
+    out = capsys.readouterr().out
+    assert classify_ids == ["T-001"]
+    assert sleep_calls == []
+    assert "Charged twice this month??" in out
+    assert out.strip().splitlines()[-1] == "All done!"
+
+
+def test_unknown_id_exits(monkeypatch, capsys):
+    classify_calls = []
+    _patch_classifiers(
+        monkeypatch,
+        lambda ticket, categories, urgency_levels: classify_calls.append(ticket.id) or _fake_classification(),
+    )
+    with pytest.raises(SystemExit):
+        triage_main.main(["--id", "T-999"])
+    assert classify_calls == []
 
 
 def test_import_as_module_does_nothing(monkeypatch, capsys):

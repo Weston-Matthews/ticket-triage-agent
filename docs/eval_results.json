@@ -1,0 +1,273 @@
+{
+  "model_id": "gemini-3.5-flash-lite",
+  "date": "2026-12-06T19:16:35-06:00",
+  "n": 15,
+  "n_errors": 0,
+  "error_ticket_ids": [],
+  "dataset": "data/tickets_test.jsonl",
+  "per_field_accuracy": {
+    "category": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "n": 15
+    },
+    "urgency": {
+      "accuracy": 0.6,
+      "correct": 9,
+      "n": 15
+    },
+    "is_bug": {
+      "accuracy": 0.8666666666666667,
+      "correct": 13,
+      "n": 15
+    }
+  },
+  "per_class": {
+    "category": {
+      "billing": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "account_access": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "integrations": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "scheduling": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "mobile_app": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "data_import": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "api": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "support": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "general": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "urgency": {
+      "low": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 2,
+        "support": 5,
+        "precision": 0.5,
+        "recall": 0.6,
+        "f1": 0.5454545454545454
+      },
+      "medium": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 4,
+        "support": 5,
+        "precision": 0.3333333333333333,
+        "recall": 0.2,
+        "f1": 0.25
+      },
+      "high": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 0,
+        "support": 4,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.888888888888889
+      },
+      "critical": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "support": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "is_bug": {
+      "true": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 0,
+        "support": 4,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "false": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 2,
+        "support": 11,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1": 0.9
+      }
+    }
+  },
+  "category_confusion": {
+    "gold_labels": [
+      "billing",
+      "account_access",
+      "integrations",
+      "scheduling",
+      "mobile_app",
+      "data_import",
+      "api",
+      "general"
+    ],
+    "predicted_labels": [
+      "billing",
+      "account_access",
+      "integrations",
+      "scheduling",
+      "mobile_app",
+      "data_import",
+      "api",
+      "general",
+      "(error)"
+    ],
+    "matrix": {
+      "billing": {
+        "billing": 2,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "account_access": {
+        "billing": 0,
+        "account_access": 2,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "integrations": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 2,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "scheduling": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 2,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "mobile_app": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 2,
+        "data_import": 0,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "data_import": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 2,
+        "api": 0,
+        "general": 0,
+        "(error)": 0
+      },
+      "api": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 2,
+        "general": 0,
+        "(error)": 0
+      },
+      "general": {
+        "billing": 0,
+        "account_access": 0,
+        "integrations": 0,
+        "scheduling": 0,
+        "mobile_app": 0,
+        "data_import": 0,
+        "api": 0,
+        "general": 1,
+        "(error)": 0
+      }
+    },
+    "mismatches": []
+  }
+}
